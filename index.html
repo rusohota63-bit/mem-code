@@ -80,14 +80,19 @@
         }
         .main-content {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-areas: 'controls preview';
             gap: 25px;
             align-items: start;
         }
         @media (max-width: 900px) {
-            .main-content { grid-template-columns: 1fr; }
+            .main-content {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas: 'preview' 'controls';
+            }
         }
         .controls-panel {
+            grid-area: controls;
             display: flex;
             flex-direction: column;
             gap: 16px;
@@ -115,6 +120,9 @@
             position: relative;
             border-radius: 10px;
             overflow: hidden;
+            width: 100%;
+            padding: 0;
+            background: var(--bg-darker);
             cursor: pointer;
             border: 3px solid transparent;
             transition: all 0.3s ease;
@@ -283,8 +291,12 @@
             transform: translateY(-2px);
         }
         .preview-panel {
+            grid-area: preview;
             position: sticky;
             top: 20px;
+        }
+        @media (max-width: 900px) {
+            .preview-panel { position: static; }
         }
         .meme-preview-container {
             background: var(--bg-card);
@@ -307,6 +319,53 @@
             margin-top: 12px;
             font-size: 0.8rem;
             color: var(--text-secondary);
+        }
+        .preview-actions { margin-top: 14px; }
+        .preview-actions .download-btn { margin: 8px 0 0; }
+        .joke-packs, .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .joke-packs { margin-bottom: 8px; }
+        .pack-btn, .quick-action {
+            min-height: 44px;
+            padding: 8px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font: inherit;
+            font-size: .875rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .pack-btn[aria-pressed="true"], .quick-action:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .quick-action { flex: 1 1 auto; }
+        .quick-action:first-child {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg-darker);
+        }
+        .download-btn:disabled {
+            opacity: .65;
+            cursor: wait;
+            transform: none;
+        }
+        .style-options summary {
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .style-options[open] summary { margin-bottom: 14px; }
+        button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .logo-emoji { animation: none; }
         }
         .footer {
             text-align: center;
@@ -333,7 +392,9 @@
             transform: translateX(-50%) translateY(0);
         }
         @media (max-width: 600px) {
+            .header { padding: 12px 0; margin-bottom: 12px; }
             .logo h1 { font-size: 1.6rem; }
+            .pack-btn { padding-inline: 9px; }
             .image-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
             .style-row { flex-direction: column; align-items: flex-start; }
         }
@@ -350,39 +411,63 @@
         </header>
 
         <div class="main-content">
+            <div class="preview-panel">
+                <h2 class="section-title"><span>👁️</span> Предпросмотр</h2>
+                <div class="meme-preview-container">
+                    <canvas id="memeCanvas" width="800" height="800" role="img" aria-label="Предпросмотр мема"></canvas>
+                </div>
+                <div class="preview-info">
+                    <span>📐 800×800px</span>
+                    <span>🎨 PNG</span>
+                    <span id="memeName">Хаски</span>
+                </div>
+                <div class="preview-actions">
+                    <div class="joke-packs" role="group" aria-label="Набор шуток">
+                        <button type="button" class="pack-btn" data-pack="holiday" aria-pressed="true">🎄 Новый год</button>
+                        <button type="button" class="pack-btn" data-pack="work" aria-pressed="false">💼 Работа</button>
+                        <button type="button" class="pack-btn" data-pack="dogs" aria-pressed="false">🐾 Собачья жизнь</button>
+                    </div>
+                    <div class="quick-actions">
+                        <button type="button" class="quick-action" id="nextJokeBtn">✨ Ещё шутка</button>
+                        <button type="button" class="quick-action" id="nextDogBtn">🐕 Сменить собаку</button>
+                    </div>
+                    <button type="button" class="download-btn" id="downloadBtn" disabled>⬇️ Скачать мем</button>
+                </div>
+            </div>
+
             <div class="controls-panel">
                 <div class="control-section">
                     <h2 class="section-title"><span>🖼️</span> Выбери собаку</h2>
                     <div class="image-grid" id="imageGrid">
-                        <div class="image-option selected" data-img="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" data-name="Корги">
-                            <img src="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" alt="Корги">
+                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" data-name="Корги" aria-pressed="false">
+                            <img src="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" alt="">
                             <span class="img-label">Корги</span>
-                        </div>
-                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" data-name="Хаски">
-                            <img src="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" alt="Хаски">
+                        </button>
+                        <button type="button" class="image-option selected" data-img="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" data-name="Хаски" aria-pressed="true">
+                            <img src="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" alt="">
                             <span class="img-label">Хаски</span>
-                        </div>
-                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" data-name="Шиба">
-                            <img src="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" alt="Шиба">
+                        </button>
+                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" data-name="Шиба" aria-pressed="false">
+                            <img src="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" alt="">
                             <span class="img-label">Шиба</span>
-                        </div>
-                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" data-name="Бульдог">
-                            <img src="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" alt="Бульдог">
+                        </button>
+                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" data-name="Бульдог" aria-pressed="false">
+                            <img src="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" alt="">
                             <span class="img-label">Бульдог</span>
-                        </div>
-                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" data-name="Ретривер">
-                            <img src="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" alt="Ретривер">
+                        </button>
+                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" data-name="Ретривер" aria-pressed="false">
+                            <img src="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" alt="">
                             <span class="img-label">Ретривер</span>
-                        </div>
-                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" data-name="Мопс">
-                            <img src="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" alt="Мопс">
+                        </button>
+                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" data-name="Мопс" aria-pressed="false">
+                            <img src="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" alt="">
                             <span class="img-label">Мопс</span>
-                        </div>
+                        </button>
                     </div>
                 </div>
 
                 <div class="control-section">
-                    <h2 class="section-title"><span>⬆️</span> Текст сверху</h2>
+                    <h2 class="section-title"><label for="topText">⬆️ Текст сверху</label></h2>
                     <input type="text" id="topText" class="text-input" placeholder="КОГДА ХОЗЯИН УШЁЛ..." maxlength="60">
                     <div class="quick-templates">
                         <button class="template-btn" data-top="КОГДА ХОЗЯИН УШЁЛ..." data-bottom="А ЧЕРЕЗ 5 СЕКУНД ВЕРНУЛСЯ">🚪 Ушёл-вернулся</button>
@@ -392,7 +477,7 @@
                 </div>
 
                 <div class="control-section">
-                    <h2 class="section-title"><span>⬇️</span> Текст снизу</h2>
+                    <h2 class="section-title"><label for="bottomText">⬇️ Текст снизу</label></h2>
                     <input type="text" id="bottomText" class="text-input" placeholder="А ЧЕРЕЗ 5 СЕКУНД ВЕРНУЛСЯ" maxlength="60">
                     <div class="quick-templates">
                         <button class="template-btn" data-top="НАЧАЛЬНИК: ЭТО СРОЧНО!" data-bottom="Я: *ИГРАЮ В ТЕЛЕФОН*">💼 Работа</button>
@@ -401,11 +486,11 @@
                     </div>
                 </div>
 
-                <div class="control-section">
-                    <h2 class="section-title"><span>🎨</span> Стиль текста</h2>
+                <details class="control-section style-options">
+                    <summary>🎨 Оформление</summary>
                     <div class="style-grid">
                         <div class="style-row">
-                            <label>Шрифт:</label>
+                            <label for="fontSelect">Шрифт:</label>
                             <select id="fontSelect" class="style-select">
                                 <option value="Impact">Impact (классика)</option>
                                 <option value="Bangers">Bangers (комикс)</option>
@@ -415,7 +500,7 @@
                             </select>
                         </div>
                         <div class="style-row">
-                            <label>Размер:</label>
+                            <label for="fontSize">Размер:</label>
                             <input type="range" id="fontSize" min="24" max="72" value="42" class="style-range">
                             <span id="fontSizeValue" class="range-value">42px</span>
                         </div>
@@ -440,13 +525,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </details>
 
                 <div class="control-section">
-                    <button class="download-btn" id="downloadBtn">
-                        <span>⬇️</span>
-                        <span>СКАЧАТЬ МЕМ</span>
-                    </button>
                     <button class="random-btn" id="randomBtn">
                         <span>🎲</span>
                         <span>СЛУЧАЙНЫЙ МЕМ</span>
@@ -454,17 +535,6 @@
                 </div>
             </div>
 
-            <div class="preview-panel">
-                <h2 class="section-title"><span>👁️</span> Предпросмотр</h2>
-                <div class="meme-preview-container">
-                    <canvas id="memeCanvas" width="800" height="800"></canvas>
-                </div>
-                <div class="preview-info">
-                    <span>📐 800×800px</span>
-                    <span>🎨 PNG</span>
-                    <span id="memeName">Корги</span>
-                </div>
-            </div>
         </div>
 
         <footer class="footer">
@@ -475,12 +545,41 @@
     <canvas id="exportCanvas" style="display:none;"></canvas>
 
     <script>
+    const JOKE_PACKS = {
+        holiday: [
+            ["Новогоднее настроение пришло. Посмотрело мой список дел.","Сказало, что зайдёт в январе.","Хаски"],
+            ["Съел один мандарин.","Теперь ищу, что бы ещё нарядить."],
+            ["Горят три дедлайна.","Зато гирлянда тоже горит."],
+            ["В детстве не сплю до полуночи — жду подарки.","Сейчас не сплю до полуночи — жду курьера."],
+            ["Моё лицо, когда","«Давайте после праздников» не сработало."],
+            ["Когда кто-то в декабре говорит:","«Там дел на пять минут»."],
+            ["Сказали не трогать оливье.","Про ложку ничего не сказали."],
+            ["Смотрю на мандарины.","На каком по счёту появится настроение?"],
+            ["Нет новогоднего настроения? Выключи верхний свет.","Посмотрим, кто тут на самом деле виноват."],
+            ["30 декабря: гуглю, как красиво упаковать подарок.","Из материалов — пакет из магазина и степлер."]
+        ],
+        work: [
+            ["Начальник: «Это срочно!»","Я через пять часов: ещё не начал."],
+            ["Понедельник, 9:00","Я ещё в режиме «Не беспокоить»."],
+            ["Созвон, который можно было заменить письмом.","Письмо, которое можно было не писать."]
+        ],
+        dogs: [
+            ["Когда хозяин сказал «гулять»","А ты уже стоишь у двери."],
+            ["Когда хозяин ушёл…","А через пять секунд вернулся."],
+            ["Мне сказали: «Кто хороший мальчик?»","Ну наконец-то мы говорим обо мне."]
+        ]
+    };
+
     class MemeGenerator {
         constructor() {
             this.canvas = document.getElementById('memeCanvas');
             this.ctx = this.canvas.getContext('2d');
             this.currentImage = null;
-            this.currentImageName = 'Корги';
+            this.currentImageName = '';
+            this.activePack = 'holiday';
+            this.jokeIndex = 0;
+            this.imageOptions = [...document.querySelectorAll('.image-option')];
+            this.downloadBtn = document.getElementById('downloadBtn');
             this.topText = '';
             this.bottomText = '';
             this.fontFamily = 'Impact';
@@ -494,21 +593,59 @@
         
         init() {
             this.bindEvents();
-            this.loadImage(document.querySelector('.image-option.selected').dataset.img);
+            const [top, bottom, dog] = JOKE_PACKS[this.activePack][this.jokeIndex];
+            this.setCaption(top, bottom);
+            this.selectDog(this.imageOptions.find(option => option.dataset.name === dog));
+        }
+
+        setCaption(top, bottom) {
+            document.getElementById('topText').value = top;
+            document.getElementById('bottomText').value = bottom;
+            this.topText = top.toUpperCase();
+            this.bottomText = bottom.toUpperCase();
             this.render();
         }
-        
+
+        selectDog(option) {
+            if (option.dataset.name === this.currentImageName) return;
+            this.imageOptions.forEach(item => {
+                item.classList.toggle('selected', item === option);
+                item.setAttribute('aria-pressed', String(item === option));
+            });
+            this.currentImageName = option.dataset.name;
+            document.getElementById('memeName').textContent = this.currentImageName;
+            this.loadImage(option.dataset.img);
+        }
+
+        nextDog() {
+            const current = this.imageOptions.findIndex(option => option.dataset.name === this.currentImageName);
+            this.selectDog(this.imageOptions[(current + 1) % this.imageOptions.length]);
+        }
+
+        nextJoke() {
+            const jokes = JOKE_PACKS[this.activePack];
+            this.jokeIndex = (this.jokeIndex + 1) % jokes.length;
+            this.setCaption(...jokes[this.jokeIndex]);
+        }
+
         bindEvents() {
-            document.querySelectorAll('.image-option').forEach(option => {
-                option.addEventListener('click', () => {
-                    document.querySelectorAll('.image-option').forEach(o => o.classList.remove('selected'));
-                    option.classList.add('selected');
-                    this.currentImageName = option.dataset.name;
-                    document.getElementById('memeName').textContent = this.currentImageName;
-                    this.loadImage(option.dataset.img);
+            this.imageOptions.forEach(option => {
+                option.addEventListener('click', () => this.selectDog(option));
+            });
+            document.querySelectorAll('.pack-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.pack === this.activePack) return;
+                    this.activePack = btn.dataset.pack;
+                    this.jokeIndex = -1;
+                    document.querySelectorAll('.pack-btn').forEach(pack => {
+                        pack.setAttribute('aria-pressed', String(pack === btn));
+                    });
+                    this.nextJoke();
                 });
             });
-            
+            document.getElementById('nextJokeBtn').addEventListener('click', () => this.nextJoke());
+            document.getElementById('nextDogBtn').addEventListener('click', () => this.nextDog());
+
             document.getElementById('topText').addEventListener('input', (e) => {
                 this.topText = e.target.value.toUpperCase();
                 this.render();
@@ -551,11 +688,7 @@
             
             document.querySelectorAll('.template-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    document.getElementById('topText').value = btn.dataset.top;
-                    document.getElementById('bottomText').value = btn.dataset.bottom;
-                    this.topText = btn.dataset.top.toUpperCase();
-                    this.bottomText = btn.dataset.bottom.toUpperCase();
-                    this.render();
+                    this.setCaption(btn.dataset.top, btn.dataset.bottom);
                 });
             });
             
@@ -564,21 +697,29 @@
         }
         
         loadImage(url) {
+            this.requestedImage = url;
             if (this.imageCache[url]) {
                 this.currentImage = this.imageCache[url];
                 this.imageLoaded = true;
+                this.downloadBtn.disabled = false;
                 this.render();
                 return;
             }
+            this.imageLoaded = false;
+            this.downloadBtn.disabled = true;
+            this.render();
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = () => {
                 this.imageCache[url] = img;
+                if (this.requestedImage !== url) return;
                 this.currentImage = img;
                 this.imageLoaded = true;
+                this.downloadBtn.disabled = false;
                 this.render();
             };
             img.onerror = () => {
+                if (this.requestedImage !== url) return;
                 const c = document.createElement('canvas');
                 c.width = 800; c.height = 800;
                 const cx = c.getContext('2d');
@@ -588,8 +729,14 @@
                 cx.font = '150px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
                 cx.fillText('🐕', 400, 400);
                 const i2 = new Image();
+                i2.onload = () => {
+                    if (this.requestedImage !== url) return;
+                    this.currentImage = i2;
+                    this.imageLoaded = true;
+                    this.downloadBtn.disabled = false;
+                    this.render();
+                };
                 i2.src = c.toDataURL();
-                i2.onload = () => { this.currentImage = i2; this.imageLoaded = true; this.render(); };
             };
             img.src = url;
         }
@@ -614,6 +761,7 @@
                 ctx.fillText('Загрузка...', w/2, h/2);
             }
             this.drawText(ctx, w, h);
+            this.canvas.setAttribute('aria-label', [this.currentImageName, this.topText, this.bottomText].filter(Boolean).join('. '));
         }
         
         drawText(ctx, w, h) {
@@ -621,6 +769,7 @@
             const padding = 30;
             ctx.font = `bold ${size}px "${this.fontFamily}", Impact, sans-serif`;
             ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
             ctx.fillStyle = this.textColor;
             if (this.strokeColor !== 'none') {
                 ctx.strokeStyle = this.strokeColor;
@@ -711,17 +860,9 @@
             const fonts = ['Impact', 'Bangers', 'Permanent Marker', 'Comic Neue'];
             const colors = ['#FFFFFF', '#FFFF00', '#FF0000', '#00FF00', '#00BFFF', '#FF69B4'];
             
-            document.querySelectorAll('.image-option').forEach(o => o.classList.remove('selected'));
-            rImg.classList.add('selected');
-            this.currentImageName = rImg.dataset.name;
-            document.getElementById('memeName').textContent = this.currentImageName;
-            this.loadImage(rImg.dataset.img);
-            
-            document.getElementById('topText').value = rTxt.top;
-            document.getElementById('bottomText').value = rTxt.bottom;
-            this.topText = rTxt.top.toUpperCase();
-            this.bottomText = rTxt.bottom.toUpperCase();
-            
+            this.selectDog(rImg);
+            this.setCaption(rTxt.top, rTxt.bottom);
+
             const rFont = fonts[Math.floor(Math.random() * fonts.length)];
             document.getElementById('fontSelect').value = rFont;
             this.fontFamily = rFont;
@@ -745,6 +886,7 @@
             if (old) old.remove();
             const t = document.createElement('div');
             t.className = 'toast';
+            t.setAttribute('role', 'status');
             t.textContent = msg;
             document.body.appendChild(t);
             requestAnimationFrame(() => t.classList.add('show'));
