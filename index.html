@@ -6,12 +6,341 @@
     <title>🐕 DOGE MEME GENERATOR — Генератор мемов с собаками</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Impact&family=Bangers&family=Permanent+Marker&family=Press+Start+2P&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Press+Start+2P&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #ff6b35;
+            --primary-dark: #e55a2b;
+            --secondary: #ffd700;
+            --accent: #00d4ff;
+            --bg-dark: #1a1a2e;
+            --bg-darker: #16162a;
+            --bg-card: #222244;
+            --text-primary: #ffffff;
+            --text-secondary: #b8b8d0;
+            --border: #3a3a5c;
+            --success: #00ff88;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(255,107,53,0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0,212,255,0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .app {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 25px 20px;
+            margin-bottom: 20px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 8px;
+        }
+        .logo-emoji {
+            font-size: 2.5rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .logo h1 {
+            font-family: 'Bangers', cursive;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+        }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .main-content { grid-template-columns: 1fr; }
+        }
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .control-section {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid var(--border);
+        }
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .image-option {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            aspect-ratio: 1;
+        }
+        .image-option:hover {
+            transform: scale(1.05);
+            border-color: var(--accent);
+        }
+        .image-option.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(255,107,53,0.4);
+        }
+        .image-option img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .img-label {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 15px 5px 5px;
+            font-size: 0.7rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        .text-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-darker);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .text-input:focus {
+            border-color: var(--accent);
+        }
+        .text-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+        .quick-templates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .template-btn {
+            padding: 7px 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .template-btn:hover {
+            background: rgba(255,107,53,0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .style-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .style-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .style-row label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            min-width: 80px;
+        }
+        .style-select {
+            flex: 1;
+            padding: 8px 12px;
+            background: var(--bg-darker);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            outline: none;
+        }
+        .style-range {
+            flex: 1;
+            height: 5px;
+            -webkit-appearance: none;
+            background: var(--border);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+        .style-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px; height: 16px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .range-value {
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: 600;
+            min-width: 35px;
+        }
+        .color-options {
+            display: flex;
+            gap: 6px;
+        }
+        .color-btn, .stroke-btn {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .color-btn:hover, .stroke-btn:hover {
+            transform: scale(1.2);
+        }
+        .color-btn.active, .stroke-btn.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(0,212,255,0.5);
+        }
+        .download-btn, .random-btn {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            margin-bottom: 8px;
+        }
+        .download-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255,107,53,0.4);
+        }
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255,107,53,0.6);
+        }
+        .random-btn {
+            background: linear-gradient(135deg, var(--accent), #0099cc);
+            color: white;
+        }
+        .random-btn:hover {
+            transform: translateY(-2px);
+        }
+        .preview-panel {
+            position: sticky;
+            top: 20px;
+        }
+        .meme-preview-container {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+        }
+        #memeCanvas {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            border-radius: 8px;
+        }
+        .preview-info {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 30px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            border: 2px solid var(--success);
+            border-radius: 10px;
+            padding: 12px 22px;
+            color: var(--success);
+            font-weight: 600;
+            z-index: 1000;
+            transition: transform 0.4s ease;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        @media (max-width: 600px) {
+            .logo h1 { font-size: 1.6rem; }
+            .image-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+            .style-row { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
 </head>
 <body>
     <div class="app">
-        <!-- Header -->
         <header class="header">
             <div class="logo">
                 <span class="logo-emoji">🐕</span>
@@ -21,48 +350,39 @@
         </header>
 
         <div class="main-content">
-            <!-- Left Panel - Controls -->
             <div class="controls-panel">
-                <!-- Image Selection -->
                 <div class="control-section">
-                    <h2 class="section-title">
-                        <span class="section-icon">🖼️</span>
-                        Выбери собаку
-                    </h2>
+                    <h2 class="section-title"><span>🖼️</span> Выбери собаку</h2>
                     <div class="image-grid" id="imageGrid">
                         <div class="image-option selected" data-img="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" data-name="Корги">
-                            <img src="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" alt="Корги" loading="lazy">
+                            <img src="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" alt="Корги">
                             <span class="img-label">Корги</span>
                         </div>
                         <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" data-name="Хаски">
-                            <img src="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" alt="Хаски" loading="lazy">
+                            <img src="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" alt="Хаски">
                             <span class="img-label">Хаски</span>
                         </div>
                         <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" data-name="Шиба">
-                            <img src="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" alt="Шиба-ину" loading="lazy">
+                            <img src="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" alt="Шиба">
                             <span class="img-label">Шиба</span>
                         </div>
                         <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" data-name="Бульдог">
-                            <img src="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" alt="Бульдог" loading="lazy">
+                            <img src="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" alt="Бульдог">
                             <span class="img-label">Бульдог</span>
                         </div>
                         <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" data-name="Ретривер">
-                            <img src="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" alt="Ретривер" loading="lazy">
+                            <img src="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" alt="Ретривер">
                             <span class="img-label">Ретривер</span>
                         </div>
                         <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" data-name="Мопс">
-                            <img src="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" alt="Мопс" loading="lazy">
+                            <img src="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" alt="Мопс">
                             <span class="img-label">Мопс</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Top Text -->
                 <div class="control-section">
-                    <h2 class="section-title">
-                        <span class="section-icon">⬆️</span>
-                        Текст сверху
-                    </h2>
+                    <h2 class="section-title"><span>⬆️</span> Текст сверху</h2>
                     <input type="text" id="topText" class="text-input" placeholder="КОГДА ХОЗЯИН УШЁЛ..." maxlength="60">
                     <div class="quick-templates">
                         <button class="template-btn" data-top="КОГДА ХОЗЯИН УШЁЛ..." data-bottom="А ЧЕРЕЗ 5 СЕКУНД ВЕРНУЛСЯ">🚪 Ушёл-вернулся</button>
@@ -71,12 +391,8 @@
                     </div>
                 </div>
 
-                <!-- Bottom Text -->
                 <div class="control-section">
-                    <h2 class="section-title">
-                        <span class="section-icon">⬇️</span>
-                        Текст снизу
-                    </h2>
+                    <h2 class="section-title"><span>⬇️</span> Текст снизу</h2>
                     <input type="text" id="bottomText" class="text-input" placeholder="А ЧЕРЕЗ 5 СЕКУНД ВЕРНУЛСЯ" maxlength="60">
                     <div class="quick-templates">
                         <button class="template-btn" data-top="НАЧАЛЬНИК: ЭТО СРОЧНО!" data-bottom="Я: *ИГРАЮ В ТЕЛЕФОН*">💼 Работа</button>
@@ -85,12 +401,8 @@
                     </div>
                 </div>
 
-                <!-- Style Options -->
                 <div class="control-section">
-                    <h2 class="section-title">
-                        <span class="section-icon">🎨</span>
-                        Стиль текста
-                    </h2>
+                    <h2 class="section-title"><span>🎨</span> Стиль текста</h2>
                     <div class="style-grid">
                         <div class="style-row">
                             <label>Шрифт:</label>
@@ -108,47 +420,42 @@
                             <span id="fontSizeValue" class="range-value">42px</span>
                         </div>
                         <div class="style-row">
-                            <label>Цвет текста:</label>
+                            <label>Цвет:</label>
                             <div class="color-options">
-                                <button class="color-btn active" data-color="#FFFFFF" style="background: #FFFFFF" title="Белый"></button>
-                                <button class="color-btn" data-color="#FFFF00" style="background: #FFFF00" title="Жёлтый"></button>
-                                <button class="color-btn" data-color="#FF0000" style="background: #FF0000" title="Красный"></button>
-                                <button class="color-btn" data-color="#00FF00" style="background: #00FF00" title="Зелёный"></button>
-                                <button class="color-btn" data-color="#00BFFF" style="background: #00BFFF" title="Голубой"></button>
-                                <button class="color-btn" data-color="#FF69B4" style="background: #FF69B4" title="Розовый"></button>
+                                <button class="color-btn active" data-color="#FFFFFF" style="background:#FFF" title="Белый"></button>
+                                <button class="color-btn" data-color="#FFFF00" style="background:#FF0" title="Жёлтый"></button>
+                                <button class="color-btn" data-color="#FF0000" style="background:#F00" title="Красный"></button>
+                                <button class="color-btn" data-color="#00FF00" style="background:#0F0" title="Зелёный"></button>
+                                <button class="color-btn" data-color="#00BFFF" style="background:#00BFFF" title="Голубой"></button>
+                                <button class="color-btn" data-color="#FF69B4" style="background:#FF69B4" title="Розовый"></button>
                             </div>
                         </div>
                         <div class="style-row">
                             <label>Обводка:</label>
                             <div class="color-options">
-                                <button class="stroke-btn active" data-stroke="#000000" style="background: #000000" title="Чёрная"></button>
-                                <button class="stroke-btn" data-stroke="#FFFFFF" style="background: #FFFFFF" title="Белая"></button>
-                                <button class="stroke-btn" data-stroke="#FF0000" style="background: #FF0000" title="Красная"></button>
-                                <button class="stroke-btn" data-stroke="none" style="background: linear-gradient(45deg, #333, #666)" title="Без обводки"></button>
+                                <button class="stroke-btn active" data-stroke="#000000" style="background:#000" title="Чёрная"></button>
+                                <button class="stroke-btn" data-stroke="#FFFFFF" style="background:#FFF" title="Белая"></button>
+                                <button class="stroke-btn" data-stroke="#FF0000" style="background:#F00" title="Красная"></button>
+                                <button class="stroke-btn" data-stroke="none" style="background:linear-gradient(45deg,#333,#666)" title="Без"></button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Download -->
                 <div class="control-section">
                     <button class="download-btn" id="downloadBtn">
-                        <span class="btn-icon">⬇️</span>
+                        <span>⬇️</span>
                         <span>СКАЧАТЬ МЕМ</span>
                     </button>
                     <button class="random-btn" id="randomBtn">
-                        <span class="btn-icon">🎲</span>
+                        <span>🎲</span>
                         <span>СЛУЧАЙНЫЙ МЕМ</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Right Panel - Preview -->
             <div class="preview-panel">
-                <h2 class="section-title preview-title">
-                    <span class="section-icon">👁️</span>
-                    Предпросмотр
-                </h2>
+                <h2 class="section-title"><span>👁️</span> Предпросмотр</h2>
                 <div class="meme-preview-container">
                     <canvas id="memeCanvas" width="800" height="800"></canvas>
                 </div>
@@ -160,15 +467,292 @@
             </div>
         </div>
 
-        <!-- Footer -->
         <footer class="footer">
             <p>Сделано с ❤️ и 🐕 | Все картинки сгенерированы AI</p>
         </footer>
     </div>
 
-    <!-- Hidden canvas for export -->
     <canvas id="exportCanvas" style="display:none;"></canvas>
 
-    <script src="script.js"></script>
+    <script>
+    class MemeGenerator {
+        constructor() {
+            this.canvas = document.getElementById('memeCanvas');
+            this.ctx = this.canvas.getContext('2d');
+            this.currentImage = null;
+            this.currentImageName = 'Корги';
+            this.topText = '';
+            this.bottomText = '';
+            this.fontFamily = 'Impact';
+            this.fontSize = 42;
+            this.textColor = '#FFFFFF';
+            this.strokeColor = '#000000';
+            this.imageLoaded = false;
+            this.imageCache = {};
+            this.init();
+        }
+        
+        init() {
+            this.bindEvents();
+            this.loadImage(document.querySelector('.image-option.selected').dataset.img);
+            this.render();
+        }
+        
+        bindEvents() {
+            document.querySelectorAll('.image-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.image-option').forEach(o => o.classList.remove('selected'));
+                    option.classList.add('selected');
+                    this.currentImageName = option.dataset.name;
+                    document.getElementById('memeName').textContent = this.currentImageName;
+                    this.loadImage(option.dataset.img);
+                });
+            });
+            
+            document.getElementById('topText').addEventListener('input', (e) => {
+                this.topText = e.target.value.toUpperCase();
+                this.render();
+            });
+            
+            document.getElementById('bottomText').addEventListener('input', (e) => {
+                this.bottomText = e.target.value.toUpperCase();
+                this.render();
+            });
+            
+            document.getElementById('fontSelect').addEventListener('change', (e) => {
+                this.fontFamily = e.target.value;
+                this.render();
+            });
+            
+            const fontRange = document.getElementById('fontSize');
+            fontRange.addEventListener('input', (e) => {
+                this.fontSize = parseInt(e.target.value);
+                document.getElementById('fontSizeValue').textContent = this.fontSize + 'px';
+                this.render();
+            });
+            
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    this.textColor = btn.dataset.color;
+                    this.render();
+                });
+            });
+            
+            document.querySelectorAll('.stroke-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.stroke-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    this.strokeColor = btn.dataset.stroke;
+                    this.render();
+                });
+            });
+            
+            document.querySelectorAll('.template-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('topText').value = btn.dataset.top;
+                    document.getElementById('bottomText').value = btn.dataset.bottom;
+                    this.topText = btn.dataset.top.toUpperCase();
+                    this.bottomText = btn.dataset.bottom.toUpperCase();
+                    this.render();
+                });
+            });
+            
+            document.getElementById('downloadBtn').addEventListener('click', () => this.downloadMeme());
+            document.getElementById('randomBtn').addEventListener('click', () => this.generateRandom());
+        }
+        
+        loadImage(url) {
+            if (this.imageCache[url]) {
+                this.currentImage = this.imageCache[url];
+                this.imageLoaded = true;
+                this.render();
+                return;
+            }
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                this.imageCache[url] = img;
+                this.currentImage = img;
+                this.imageLoaded = true;
+                this.render();
+            };
+            img.onerror = () => {
+                const c = document.createElement('canvas');
+                c.width = 800; c.height = 800;
+                const cx = c.getContext('2d');
+                const g = cx.createLinearGradient(0,0,800,800);
+                g.addColorStop(0,'#ff6b35'); g.addColorStop(1,'#ffd700');
+                cx.fillStyle = g; cx.fillRect(0,0,800,800);
+                cx.font = '150px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+                cx.fillText('🐕', 400, 400);
+                const i2 = new Image();
+                i2.src = c.toDataURL();
+                i2.onload = () => { this.currentImage = i2; this.imageLoaded = true; this.render(); };
+            };
+            img.src = url;
+        }
+        
+        render() {
+            const ctx = this.ctx;
+            const w = this.canvas.width;
+            const h = this.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            
+            if (this.imageLoaded && this.currentImage) {
+                const imgR = this.currentImage.width / this.currentImage.height;
+                const canR = w / h;
+                let dW, dH, dX, dY;
+                if (imgR > canR) { dH = h; dW = h * imgR; dX = (w - dW) / 2; dY = 0; }
+                else { dW = w; dH = w / imgR; dX = 0; dY = (h - dH) / 2; }
+                ctx.drawImage(this.currentImage, dX, dY, dW, dH);
+            } else {
+                ctx.fillStyle = '#333'; ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = '#888'; ctx.font = '20px sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('Загрузка...', w/2, h/2);
+            }
+            this.drawText(ctx, w, h);
+        }
+        
+        drawText(ctx, w, h) {
+            const size = this.fontSize;
+            const padding = 30;
+            ctx.font = `bold ${size}px "${this.fontFamily}", Impact, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = this.textColor;
+            if (this.strokeColor !== 'none') {
+                ctx.strokeStyle = this.strokeColor;
+                ctx.lineWidth = Math.max(3, size / 10);
+                ctx.lineJoin = 'round';
+            }
+            if (this.topText) {
+                const lines = this.wrapText(ctx, this.topText, w - padding * 2);
+                lines.forEach((line, i) => {
+                    const y = padding + size + i * size * 1.2;
+                    if (this.strokeColor !== 'none') ctx.strokeText(line, w/2, y);
+                    ctx.fillText(line, w/2, y);
+                });
+            }
+            if (this.bottomText) {
+                const lines = this.wrapText(ctx, this.bottomText, w - padding * 2);
+                const totalH = lines.length * size * 1.2;
+                const startY = h - padding - totalH + size;
+                lines.forEach((line, i) => {
+                    const y = startY + i * size * 1.2;
+                    if (this.strokeColor !== 'none') ctx.strokeText(line, w/2, y);
+                    ctx.fillText(line, w/2, y);
+                });
+            }
+        }
+        
+        wrapText(ctx, text, maxW) {
+            const words = text.split(' ');
+            const lines = [];
+            let cur = '';
+            for (const word of words) {
+                const test = cur ? cur + ' ' + word : word;
+                if (ctx.measureText(test).width > maxW && cur) {
+                    lines.push(cur);
+                    cur = word;
+                } else { cur = test; }
+            }
+            if (cur) lines.push(cur);
+            return lines;
+        }
+        
+        downloadMeme() {
+            const ec = document.getElementById('exportCanvas');
+            const ectx = ec.getContext('2d');
+            ec.width = 800; ec.height = 800;
+            if (this.imageLoaded && this.currentImage) {
+                const imgR = this.currentImage.width / this.currentImage.height;
+                const canR = 1;
+                let dW, dH, dX, dY;
+                if (imgR > canR) { dH = 800; dW = 800 * imgR; dX = (800 - dW) / 2; dY = 0; }
+                else { dW = 800; dH = 800 / imgR; dX = 0; dY = (800 - dH) / 2; }
+                ectx.drawImage(this.currentImage, dX, dY, dW, dH);
+            }
+            this.drawText(ectx, 800, 800);
+            
+            try {
+                const link = document.createElement('a');
+                link.download = `doge-meme-${this.currentImageName.toLowerCase()}-${Date.now()}.png`;
+                link.href = ec.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                this.showToast('✅ Мем сохранён! Проверь папку Загрузки');
+            } catch (e) {
+                const dataUrl = ec.toDataURL('image/png');
+                const win = window.open('', '_blank');
+                if (win) {
+                    win.document.write('<html><head><title>Мем</title></head><body style="margin:0;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;"><h2 style="color:white;font-family:sans-serif;margin-bottom:20px;">Правый клик на картинку → Сохранить как...</h2><img src="' + dataUrl + '" style="max-width:90vw;max-height:80vh;border-radius:10px;"></body></html>');
+                }
+                this.showToast('📎 Мем открыт в новой вкладке');
+            }
+        }
+        
+        generateRandom() {
+            const texts = [
+                { top: 'КОГДА ПОНЯЛ ЧТО ЗАВТРА ПОНЕДЕЛЬНИК', bottom: 'МОЁ ЛИЦО СЕЙЧАС:' },
+                { top: 'Я: ЛОЖУСЬ СПАТЬ В 10', bottom: 'Я В 3 ЧАСА НОЧИ: *СМОТРЮ МЕМЫ*' },
+                { top: 'КОГДА ХОЗЯИН СКАЗАЛ "ГУЛЯТЬ"', bottom: 'Я УЖЕ У ДВЕРИ 🚪' },
+                { top: 'МОЙ МОЗГ: МЫ ГОЛОДАЕМ', bottom: 'МОЙ ЖИВОТ: *ЕМ 5-Й БУРГЕР*' },
+                { top: 'НАЧАЛЬНИК: ЭТО СРОЧНО!', bottom: 'Я ЧЕРЕЗ 5 ЧАСОВ: ЕЩЁ НЕ НАЧАЛ 💀' },
+                { top: 'ДИЕТА НАЧАЛАСЬ В ПОНЕДЕЛЬНИК', bottom: 'СЕГОДНЯ СРЕДА, Я УЖЕ СДАЛСЯ 🍕' },
+                { top: 'КОГДА НАШЁЛ ДЕНЬГИ В СТАРОЙ КУРТКЕ', bottom: 'Я: *БОГАЧ* 💰' },
+                { top: 'БУДИЛЬНИК: 7:00', bottom: 'Я: *ЕЩЁ 5 МИНУТОЧЕК* 😴' },
+            ];
+            const images = document.querySelectorAll('.image-option');
+            const rImg = images[Math.floor(Math.random() * images.length)];
+            const rTxt = texts[Math.floor(Math.random() * texts.length)];
+            const fonts = ['Impact', 'Bangers', 'Permanent Marker', 'Comic Neue'];
+            const colors = ['#FFFFFF', '#FFFF00', '#FF0000', '#00FF00', '#00BFFF', '#FF69B4'];
+            
+            document.querySelectorAll('.image-option').forEach(o => o.classList.remove('selected'));
+            rImg.classList.add('selected');
+            this.currentImageName = rImg.dataset.name;
+            document.getElementById('memeName').textContent = this.currentImageName;
+            this.loadImage(rImg.dataset.img);
+            
+            document.getElementById('topText').value = rTxt.top;
+            document.getElementById('bottomText').value = rTxt.bottom;
+            this.topText = rTxt.top.toUpperCase();
+            this.bottomText = rTxt.bottom.toUpperCase();
+            
+            const rFont = fonts[Math.floor(Math.random() * fonts.length)];
+            document.getElementById('fontSelect').value = rFont;
+            this.fontFamily = rFont;
+            
+            const rSize = Math.floor(Math.random() * 20) + 32;
+            document.getElementById('fontSize').value = rSize;
+            document.getElementById('fontSizeValue').textContent = rSize + 'px';
+            this.fontSize = rSize;
+            
+            const rColor = colors[Math.floor(Math.random() * colors.length)];
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.color-btn[data-color="' + rColor + '"]').classList.add('active');
+            this.textColor = rColor;
+            
+            this.render();
+            this.showToast('🎲 Случайный мем создан!');
+        }
+        
+        showToast(msg) {
+            const old = document.querySelector('.toast');
+            if (old) old.remove();
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            requestAnimationFrame(() => t.classList.add('show'));
+            setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3000);
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => new MemeGenerator());
+    </script>
 </body>
 </html>
