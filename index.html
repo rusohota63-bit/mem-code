@@ -116,6 +116,8 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
         }
+        .image-grid[hidden] { display: none; }
+        #classicImageGrid .image-option img { object-fit: contain; }
         .image-option {
             position: relative;
             border-radius: 10px;
@@ -328,6 +330,14 @@
             gap: 8px;
         }
         .joke-packs { margin-bottom: 8px; }
+        .image-sets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .image-sets .pack-btn { flex: 1 1 auto; }
+        .footer a { color: var(--accent); }
         .pack-btn, .quick-action {
             min-height: 44px;
             padding: 8px 12px;
@@ -392,7 +402,8 @@
             transform: translateX(-50%) translateY(0);
         }
         @media (max-width: 600px) {
-            .header { padding: 12px 0; margin-bottom: 12px; }
+            .header { padding: 10px 0; margin-bottom: 10px; }
+            #memeCanvas { width: min(100%, 42svh); }
             .logo h1 { font-size: 1.6rem; }
             .pack-btn { padding-inline: 9px; }
             .image-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -413,6 +424,10 @@
         <div class="main-content">
             <div class="preview-panel">
                 <h2 class="section-title"><span>👁️</span> Предпросмотр</h2>
+                <div class="image-sets" role="group" aria-label="Набор картинок">
+                    <button type="button" class="pack-btn image-set-btn" data-image-set="original" aria-pressed="true">Наши собаки</button>
+                    <button type="button" class="pack-btn image-set-btn" data-image-set="classic" aria-pressed="false">Классика мемов</button>
+                </div>
                 <div class="meme-preview-container">
                     <canvas id="memeCanvas" width="800" height="800" role="img" aria-label="Предпросмотр мема"></canvas>
                 </div>
@@ -426,6 +441,7 @@
                         <button type="button" class="pack-btn" data-pack="holiday" aria-pressed="true">🎄 Новый год</button>
                         <button type="button" class="pack-btn" data-pack="work" aria-pressed="false">💼 Работа</button>
                         <button type="button" class="pack-btn" data-pack="dogs" aria-pressed="false">🐾 Собачья жизнь</button>
+                        <button type="button" class="pack-btn" data-pack="reactions" aria-pressed="false">😏 Реакции</button>
                     </div>
                     <div class="quick-actions">
                         <button type="button" class="quick-action" id="nextJokeBtn">✨ Ещё шутка</button>
@@ -438,30 +454,72 @@
             <div class="controls-panel">
                 <div class="control-section">
                     <h2 class="section-title"><span>🖼️</span> Выбери собаку</h2>
-                    <div class="image-grid" id="imageGrid">
-                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" data-name="Корги" aria-pressed="false">
+                    <div class="image-grid" id="imageGrid" data-image-grid="original">
+                        <button type="button" class="image-option" data-name="Корги" aria-pressed="false">
                             <img src="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" alt="">
                             <span class="img-label">Корги</span>
                         </button>
-                        <button type="button" class="image-option selected" data-img="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" data-name="Хаски" aria-pressed="true">
+                        <button type="button" class="image-option selected" data-name="Хаски" aria-pressed="true">
                             <img src="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" alt="">
                             <span class="img-label">Хаски</span>
                         </button>
-                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" data-name="Шиба" aria-pressed="false">
+                        <button type="button" class="image-option" data-name="Шиба" aria-pressed="false">
                             <img src="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" alt="">
                             <span class="img-label">Шиба</span>
                         </button>
-                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" data-name="Бульдог" aria-pressed="false">
+                        <button type="button" class="image-option" data-name="Бульдог" aria-pressed="false">
                             <img src="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" alt="">
                             <span class="img-label">Бульдог</span>
                         </button>
-                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" data-name="Ретривер" aria-pressed="false">
+                        <button type="button" class="image-option" data-name="Ретривер" aria-pressed="false">
                             <img src="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" alt="">
                             <span class="img-label">Ретривер</span>
                         </button>
-                        <button type="button" class="image-option" data-img="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" data-name="Мопс" aria-pressed="false">
+                        <button type="button" class="image-option" data-name="Мопс" aria-pressed="false">
                             <img src="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" alt="">
                             <span class="img-label">Мопс</span>
+                        </button>
+                    </div>
+                    <div class="image-grid" id="classicImageGrid" data-image-grid="classic" hidden>
+                        <button type="button" class="image-option" data-name="Doge" aria-pressed="false">
+                            <img src="./memes/classic/doge.jpg" alt="" loading="lazy">
+                            <span class="img-label">Doge</span>
+                        </button>
+                        <button type="button" class="image-option" data-name="Чимс" aria-pressed="false">
+                            <img src="./memes/classic/cheems.jpg" alt="" loading="lazy">
+                            <span class="img-label">Чимс</span>
+                        </button>
+                        <button type="button" class="image-option" data-name="Уолтер" aria-pressed="false">
+                            <img src="./memes/classic/walter.jpg" alt="" loading="lazy">
+                            <span class="img-label">Уолтер</span>
+                        </button>
+                        <button type="button" class="image-option" data-name="This Is Fine" aria-pressed="false">
+                            <img src="./memes/classic/this-is-fine.jpg" alt="" loading="lazy">
+                            <span class="img-label">This Is Fine</span>
+                        </button>
+                        <button type="button" class="image-option" data-name="Качок Doge и Чимс" aria-pressed="false">
+                            <img src="./memes/classic/swole-doge-cheems.jpg" alt="" loading="lazy">
+                            <span class="img-label">Качок Doge и Чимс</span>
+                        </button>
+                        <button type="button" class="image-option" data-name="Косой взгляд" aria-pressed="false">
+                            <img src="./memes/classic/side-eye-dog.jpg" alt="" loading="lazy">
+                            <span class="img-label">Косой взгляд</span>
+                        </button>
+                        <button type="button" class="image-option" data-name="Длинноносая борзая" aria-pressed="false">
+                            <img src="./memes/classic/borzoi.jpg" alt="" loading="lazy">
+                            <span class="img-label">Длинноносая борзая</span>
+                        </button>
+                        <button type="button" class="image-option" data-name="Пёс и кексы" aria-pressed="false">
+                            <img src="./memes/classic/cupcake-dog.jpg" alt="" loading="lazy">
+                            <span class="img-label">Пёс и кексы</span>
+                        </button>
+                        <button type="button" class="image-option" data-name="Пёс-советчик" aria-pressed="false">
+                            <img src="./memes/classic/advice-dog.jpg" alt="" loading="lazy">
+                            <span class="img-label">Пёс-советчик</span>
+                        </button>
+                        <button type="button" class="image-option" data-name="Пёс за ноутбуком" aria-pressed="false">
+                            <img src="./memes/classic/no-idea-dog.jpg" alt="" loading="lazy">
+                            <span class="img-label">Пёс за ноутбуком</span>
                         </button>
                     </div>
                 </div>
@@ -538,7 +596,7 @@
         </div>
 
         <footer class="footer">
-            <p>Сделано с ❤️ и 🐕 | Все картинки сгенерированы AI</p>
+            <p>Сделано с ❤️ и 🐕 · Первый набор сгенерирован ИИ · <a href="https://github.com/rusohota63-bit/mem-code/blob/cyberpunk-metropolis-cinematic-video-8f377/memes/classic/SOURCES.md">Источники классических мемов</a></p>
         </footer>
     </div>
 
@@ -556,17 +614,42 @@
             ["Сказали не трогать оливье.","Про ложку ничего не сказали."],
             ["Смотрю на мандарины.","На каком по счёту появится настроение?"],
             ["Нет новогоднего настроения? Выключи верхний свет.","Посмотрим, кто тут на самом деле виноват."],
-            ["30 декабря: гуглю, как красиво упаковать подарок.","Из материалов — пакет из магазина и степлер."]
+            ["30 декабря: гуглю, как красиво упаковать подарок.","Из материалов — пакет из магазина и степлер."],
+            ["Повесил гирлянду.","Теперь у прокрастинации праздничная подсветка."],
+            ["Купил подарок заранее.","Теперь осталось вспомнить, куда я его спрятал."],
+            ["31 декабря. Режу оливье на четверых.","Почему у меня уже третий таз?"],
+            ["Я: в этом году ёлка будет минималистичной.","Я через час: а где вторая гирлянда?"],
+            ["1 января. Завтрак.","Вчера это называлось «не трогай, это на праздник»."]
         ],
         work: [
             ["Начальник: «Это срочно!»","Я через пять часов: ещё не начал."],
             ["Понедельник, 9:00","Я ещё в режиме «Не беспокоить»."],
-            ["Созвон, который можно было заменить письмом.","Письмо, которое можно было не писать."]
+            ["Созвон, который можно было заменить письмом.","Письмо, которое можно было не писать."],
+            ["Я закрыл все вкладки перед отпуском.","Не задачи. Вкладки."],
+            ["Открыл календарь, чтобы найти свободный час.","Нашёл свободный четверг. В феврале."],
+            ["Коллега: «Созвонимся на минутку?»","Минута идёт уже сорок пять минут."],
+            ["Наконец разобрался с задачей.","Теперь надо вспомнить, зачем она была нужна."]
         ],
         dogs: [
             ["Когда хозяин сказал «гулять»","А ты уже стоишь у двери."],
             ["Когда хозяин ушёл…","А через пять секунд вернулся."],
-            ["Мне сказали: «Кто хороший мальчик?»","Ну наконец-то мы говорим обо мне."]
+            ["Мне сказали: «Кто хороший мальчик?»","Ну наконец-то мы говорим обо мне."],
+            ["Пёс не реагирует на своё имя.","Но слышит, как в другой комнате открыли сыр."],
+            ["Купили лежанку, чтобы освободить диван.","На лежанке теперь я."],
+            ["Я: «На улице дождь, гулять не пойдём».","Пёс: «Так мы за этим и выходим»."],
+            ["Пёс принёс игрушку в шесть утра.","У кого-то же должны быть планы на день."]
+        ],
+        reactions: [
+            ["Я прочитал сообщение сразу.","Ответил мысленно. Уже три дня назад."],
+            ["Сказали: «Будь собой».","Потом выключили мне микрофон."],
+            ["Когда доставка пишет «курьер рядом».","А ты уже стоишь у двери в тапках."],
+            ["Я: спокойно, всё под контролем.","Тоже я: а что именно мы контролируем?"],
+            ["Год назад: «Надо больше выходить из дома».","Сегодня: вышел из группового чата."],
+            ["Кто-то говорит: «Я только попробую».","Я смотрю, как он доедает мою порцию."],
+            ["Осталась одна чипсина на дне.","Вот теперь мой нос пригодился."],
+            ["Я пришёл просто посмотреть витрину.","Пакет с десертом сам меня нашёл."],
+            ["Мой совет, когда ничего не получается.","Поставь чайник. Зато получится чай."],
+            ["Когда сказали «разберёшься по ходу».","Вот он, ход. А я всё ещё не разобрался."]
         ]
     };
 
@@ -578,7 +661,9 @@
             this.currentImageName = '';
             this.activePack = 'holiday';
             this.jokeIndex = 0;
-            this.imageOptions = [...document.querySelectorAll('.image-option')];
+            this.imageSet = 'original';
+            this.imageGrids = [...document.querySelectorAll('[data-image-grid]')];
+            this.lastDogBySet = {};
             this.downloadBtn = document.getElementById('downloadBtn');
             this.topText = '';
             this.bottomText = '';
@@ -606,15 +691,31 @@
             this.render();
         }
 
+        get imageOptions() {
+            const grid = this.imageGrids.find(item => item.dataset.imageGrid === this.imageSet);
+            return [...grid.querySelectorAll('.image-option')];
+        }
+
+        selectImageSet(set) {
+            if (set === this.imageSet) return;
+            this.imageSet = set;
+            this.imageGrids.forEach(grid => { grid.hidden = grid.dataset.imageGrid !== set; });
+            document.querySelectorAll('.image-set-btn').forEach(btn => {
+                btn.setAttribute('aria-pressed', String(btn.dataset.imageSet === set));
+            });
+            this.selectDog(this.lastDogBySet[set] || this.imageOptions[0]);
+        }
+
         selectDog(option) {
             if (option.dataset.name === this.currentImageName) return;
-            this.imageOptions.forEach(item => {
+            this.imageGrids.forEach(grid => grid.querySelectorAll('.image-option').forEach(item => {
                 item.classList.toggle('selected', item === option);
                 item.setAttribute('aria-pressed', String(item === option));
-            });
+            }));
+            this.lastDogBySet[this.imageSet] = option;
             this.currentImageName = option.dataset.name;
             document.getElementById('memeName').textContent = this.currentImageName;
-            this.loadImage(option.dataset.img);
+            this.loadImage(option.querySelector('img').src);
         }
 
         nextDog() {
@@ -629,15 +730,18 @@
         }
 
         bindEvents() {
-            this.imageOptions.forEach(option => {
+            document.querySelectorAll('.image-option').forEach(option => {
                 option.addEventListener('click', () => this.selectDog(option));
             });
-            document.querySelectorAll('.pack-btn').forEach(btn => {
+            document.querySelectorAll('.image-set-btn').forEach(btn => {
+                btn.addEventListener('click', () => this.selectImageSet(btn.dataset.imageSet));
+            });
+            document.querySelectorAll('[data-pack]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     if (btn.dataset.pack === this.activePack) return;
                     this.activePack = btn.dataset.pack;
                     this.jokeIndex = -1;
-                    document.querySelectorAll('.pack-btn').forEach(pack => {
+                    document.querySelectorAll('[data-pack]').forEach(pack => {
                         pack.setAttribute('aria-pressed', String(pack === btn));
                     });
                     this.nextJoke();
@@ -748,12 +852,7 @@
             ctx.clearRect(0, 0, w, h);
             
             if (this.imageLoaded && this.currentImage) {
-                const imgR = this.currentImage.width / this.currentImage.height;
-                const canR = w / h;
-                let dW, dH, dX, dY;
-                if (imgR > canR) { dH = h; dW = h * imgR; dX = (w - dW) / 2; dY = 0; }
-                else { dW = w; dH = w / imgR; dX = 0; dY = (h - dH) / 2; }
-                ctx.drawImage(this.currentImage, dX, dY, dW, dH);
+                this.drawMemeImage(ctx, w, h);
             } else {
                 ctx.fillStyle = '#333'; ctx.fillRect(0, 0, w, h);
                 ctx.fillStyle = '#888'; ctx.font = '20px sans-serif';
@@ -764,6 +863,19 @@
             this.canvas.setAttribute('aria-label', [this.currentImageName, this.topText, this.bottomText].filter(Boolean).join('. '));
         }
         
+        drawMemeImage(ctx, w, h) {
+            const img = this.currentImage;
+            const fit = this.imageSet === 'classic' ? Math.min : Math.max;
+            const scale = fit(w / img.width, h / img.height);
+            const width = img.width * scale;
+            const height = img.height * scale;
+            if (this.imageSet === 'classic') {
+                ctx.fillStyle = '#16162a';
+                ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, (w - width) / 2, (h - height) / 2, width, height);
+        }
+
         drawText(ctx, w, h) {
             const size = this.fontSize;
             const padding = 30;
@@ -816,12 +928,7 @@
             const ectx = ec.getContext('2d');
             ec.width = 800; ec.height = 800;
             if (this.imageLoaded && this.currentImage) {
-                const imgR = this.currentImage.width / this.currentImage.height;
-                const canR = 1;
-                let dW, dH, dX, dY;
-                if (imgR > canR) { dH = 800; dW = 800 * imgR; dX = (800 - dW) / 2; dY = 0; }
-                else { dW = 800; dH = 800 / imgR; dX = 0; dY = (800 - dH) / 2; }
-                ectx.drawImage(this.currentImage, dX, dY, dW, dH);
+                this.drawMemeImage(ectx, 800, 800);
             }
             this.drawText(ectx, 800, 800);
             
@@ -854,7 +961,7 @@
                 { top: 'КОГДА НАШЁЛ ДЕНЬГИ В СТАРОЙ КУРТКЕ', bottom: 'Я: *БОГАЧ* 💰' },
                 { top: 'БУДИЛЬНИК: 7:00', bottom: 'Я: *ЕЩЁ 5 МИНУТОЧЕК* 😴' },
             ];
-            const images = document.querySelectorAll('.image-option');
+            const images = this.imageOptions;
             const rImg = images[Math.floor(Math.random() * images.length)];
             const rTxt = texts[Math.floor(Math.random() * texts.length)];
             const fonts = ['Impact', 'Bangers', 'Permanent Marker', 'Comic Neue'];
