@@ -609,4 +609,94 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 50);
         }, 50);
     });
+    
+    // ============================================
+    // VIDEO RECORDING SYSTEM
+    // ============================================
+    const recordBtn = document.getElementById('recordBtn');
+    const recordStatus = document.getElementById('recordStatus');
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    
+    recordBtn.addEventListener('click', async () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            // Stop recording
+            mediaRecorder.stop();
+            return;
+        }
+        
+        try {
+            recordStatus.textContent = 'ЗАПРОС ДОСТУПА К ЭКРАНУ...';
+            recordStatus.classList.add('visible');
+            
+            // Request screen capture
+            const stream = await navigator.mediaDevices.getDisplayMedia({
+                video: {
+                    width: 1920,
+                    height: 1080,
+                    frameRate: 24
+                },
+                audio: false
+            });
+            
+            recordedChunks = [];
+            
+            // Create MediaRecorder
+            mediaRecorder = new MediaRecorder(stream, {
+                mimeType: 'video/webm;codecs=vp9',
+                videoBitsPerSecond: 8000000 // 8 Mbps for high quality
+            });
+            
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    recordedChunks.push(event.data);
+                }
+            };
+            
+            mediaRecorder.onstop = () => {
+                // Create video file
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'cyberpunk-metropolis-2087.webm';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                // Stop all tracks
+                stream.getTracks().forEach(track => track.stop());
+                
+                // Update UI
+                recordBtn.classList.remove('recording');
+                recordBtn.querySelector('.record-text').textContent = 'ЗАПИСАТЬ ВИДЕО';
+                recordStatus.textContent = '✓ ВИДЕО СОХРАНЕНО';
+                setTimeout(() => {
+                    recordStatus.classList.remove('visible');
+                }, 3000);
+            };
+            
+            // Start recording
+            mediaRecorder.start(1000); // Collect data every second
+            recordBtn.classList.add('recording');
+            recordBtn.querySelector('.record-text').textContent = 'ОСТАНОВИТЬ ЗАПИСЬ';
+            recordStatus.textContent = '● ИДЁТ ЗАПИСЬ... ВЫБЕРИТЕ ОКНО БРАУЗЕРА';
+            
+            // Auto-stop after 10 seconds
+            setTimeout(() => {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                }
+            }, 10000);
+            
+        } catch (err) {
+            console.error('Recording error:', err);
+            recordStatus.textContent = '✗ ОШИБКА ЗАПИСИ';
+            recordStatus.classList.add('visible');
+            setTimeout(() => {
+                recordStatus.classList.remove('visible');
+            }, 3000);
+        }
+    });
 });
