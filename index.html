@@ -1,203 +1,174 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CYBERPUNK METROPOLIS — Cinematic Experience</title>
+    <title>🐕 DOGE MEME GENERATOR — Генератор мемов с собаками</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Impact&family=Bangers&family=Permanent+Marker&family=Press+Start+2P&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- Cinematic Letterbox Bars -->
-    <div class="letterbox-top"></div>
-    <div class="letterbox-bottom"></div>
-
-    <!-- Main Scene Container -->
-    <div class="scene-container" id="scene">
-        <!-- Background City Layer -->
-        <div class="layer layer-bg" id="layerBg">
-            <div class="city-bg"></div>
-        </div>
-
-        <!-- Mid-ground Buildings -->
-        <div class="layer layer-mid" id="layerMid">
-            <div class="buildings-mid"></div>
-        </div>
-
-        <!-- Holographic Advertisements -->
-        <div class="hologram-container" id="holograms">
-            <div class="hologram hologram-1">
-                <div class="holo-text">NEXUS<span>Corp</span></div>
-                <div class="holo-sub">2087</div>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-emoji">🐕</span>
+                <h1>DOGE MEME GENERATOR</h1>
             </div>
-            <div class="hologram hologram-2">
-                <div class="holo-text">SYNTH<span>WAVE</span></div>
-                <div class="holo-sub">LIVE TONIGHT</div>
-            </div>
-            <div class="hologram hologram-3">
-                <div class="holo-text">NEO<span>TOKYO</span></div>
-                <div class="holo-sub">DISTRICT 9</div>
-            </div>
-        </div>
+            <p class="subtitle">Создай свой мем с собакой за 10 секунд!</p>
+        </header>
 
-        <!-- Flying Vehicles -->
-        <div class="vehicles-container" id="vehicles">
-            <div class="vehicle vehicle-1"></div>
-            <div class="vehicle vehicle-2"></div>
-            <div class="vehicle vehicle-3"></div>
-            <div class="vehicle vehicle-4"></div>
-        </div>
-
-        <!-- Character Layer -->
-        <div class="layer layer-character" id="layerChar">
-            <div class="character" id="character">
-                <div class="character-body">
-                    <div class="head"></div>
-                    <div class="coat"></div>
-                    <div class="coat-tail left"></div>
-                    <div class="coat-tail right"></div>
+        <div class="main-content">
+            <!-- Left Panel - Controls -->
+            <div class="controls-panel">
+                <!-- Image Selection -->
+                <div class="control-section">
+                    <h2 class="section-title">
+                        <span class="section-icon">🖼️</span>
+                        Выбери собаку
+                    </h2>
+                    <div class="image-grid" id="imageGrid">
+                        <div class="image-option selected" data-img="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" data-name="Корги">
+                            <img src="https://image.qwenlm.ai/generated-images/439b4861-e192-435d-a2ec-2ca894a12733/_result.png" alt="Корги" loading="lazy">
+                            <span class="img-label">Корги</span>
+                        </div>
+                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" data-name="Хаски">
+                            <img src="https://image.qwenlm.ai/generated-images/eab362c1-4a9a-4ea1-91d6-9520a439698d/_result.png" alt="Хаски" loading="lazy">
+                            <span class="img-label">Хаски</span>
+                        </div>
+                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" data-name="Шиба">
+                            <img src="https://image.qwenlm.ai/generated-images/52f16bc9-9080-49d8-91a9-e4755eeb29d1/_result.png" alt="Шиба-ину" loading="lazy">
+                            <span class="img-label">Шиба</span>
+                        </div>
+                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" data-name="Бульдог">
+                            <img src="https://image.qwenlm.ai/generated-images/34088bb1-695b-4f70-a664-64425519df0d/_result.png" alt="Бульдог" loading="lazy">
+                            <span class="img-label">Бульдог</span>
+                        </div>
+                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" data-name="Ретривер">
+                            <img src="https://image.qwenlm.ai/generated-images/b373d7cb-aaa6-450f-8135-0d9a25cc037f/_result.png" alt="Ретривер" loading="lazy">
+                            <span class="img-label">Ретривер</span>
+                        </div>
+                        <div class="image-option" data-img="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" data-name="Мопс">
+                            <img src="https://image.qwenlm.ai/generated-images/3d9c7003-baff-4f7b-a37d-8377febc1b2d/_result.png" alt="Мопс" loading="lazy">
+                            <span class="img-label">Мопс</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="character-shadow"></div>
+
+                <!-- Top Text -->
+                <div class="control-section">
+                    <h2 class="section-title">
+                        <span class="section-icon">⬆️</span>
+                        Текст сверху
+                    </h2>
+                    <input type="text" id="topText" class="text-input" placeholder="КОГДА ХОЗЯИН УШЁЛ..." maxlength="60">
+                    <div class="quick-templates">
+                        <button class="template-btn" data-top="КОГДА ХОЗЯИН УШЁЛ..." data-bottom="А ЧЕРЕЗ 5 СЕКУНД ВЕРНУЛСЯ">🚪 Ушёл-вернулся</button>
+                        <button class="template-btn" data-top="Я: СИДИМ НА ДИЕТЕ" data-bottom="МОЙ ЖИВОТ В 3 ЧАСА НОЧИ">🍕 Диета</button>
+                        <button class="template-btn" data-top="ПОНЕДЕЛЬНИК УТРОМ" data-bottom="Я НЕ ГОТОВ К ЭТОМУ">😴 Понедельник</button>
+                    </div>
+                </div>
+
+                <!-- Bottom Text -->
+                <div class="control-section">
+                    <h2 class="section-title">
+                        <span class="section-icon">⬇️</span>
+                        Текст снизу
+                    </h2>
+                    <input type="text" id="bottomText" class="text-input" placeholder="А ЧЕРЕЗ 5 СЕКУНД ВЕРНУЛСЯ" maxlength="60">
+                    <div class="quick-templates">
+                        <button class="template-btn" data-top="НАЧАЛЬНИК: ЭТО СРОЧНО!" data-bottom="Я: *ИГРАЮ В ТЕЛЕФОН*">💼 Работа</button>
+                        <button class="template-btn" data-top="КОГДА УВИДЕЛ ЦЕНУ" data-bottom="МОЁ ЛИЦО: 💀">💰 Цена</button>
+                        <button class="template-btn" data-top="ВМЕСТО ТОГО ЧТОБЫ СПАТЬ" data-bottom="Я: *СМОТРЮ МЕМЫ В 3 НОЧИ*">🌙 Ночь</button>
+                    </div>
+                </div>
+
+                <!-- Style Options -->
+                <div class="control-section">
+                    <h2 class="section-title">
+                        <span class="section-icon">🎨</span>
+                        Стиль текста
+                    </h2>
+                    <div class="style-grid">
+                        <div class="style-row">
+                            <label>Шрифт:</label>
+                            <select id="fontSelect" class="style-select">
+                                <option value="Impact">Impact (классика)</option>
+                                <option value="Bangers">Bangers (комикс)</option>
+                                <option value="Permanent Marker">Marker (рукописный)</option>
+                                <option value="Press Start 2P">Pixel (пиксель)</option>
+                                <option value="Comic Neue">Comic (мультяшный)</option>
+                            </select>
+                        </div>
+                        <div class="style-row">
+                            <label>Размер:</label>
+                            <input type="range" id="fontSize" min="24" max="72" value="42" class="style-range">
+                            <span id="fontSizeValue" class="range-value">42px</span>
+                        </div>
+                        <div class="style-row">
+                            <label>Цвет текста:</label>
+                            <div class="color-options">
+                                <button class="color-btn active" data-color="#FFFFFF" style="background: #FFFFFF" title="Белый"></button>
+                                <button class="color-btn" data-color="#FFFF00" style="background: #FFFF00" title="Жёлтый"></button>
+                                <button class="color-btn" data-color="#FF0000" style="background: #FF0000" title="Красный"></button>
+                                <button class="color-btn" data-color="#00FF00" style="background: #00FF00" title="Зелёный"></button>
+                                <button class="color-btn" data-color="#00BFFF" style="background: #00BFFF" title="Голубой"></button>
+                                <button class="color-btn" data-color="#FF69B4" style="background: #FF69B4" title="Розовый"></button>
+                            </div>
+                        </div>
+                        <div class="style-row">
+                            <label>Обводка:</label>
+                            <div class="color-options">
+                                <button class="stroke-btn active" data-stroke="#000000" style="background: #000000" title="Чёрная"></button>
+                                <button class="stroke-btn" data-stroke="#FFFFFF" style="background: #FFFFFF" title="Белая"></button>
+                                <button class="stroke-btn" data-stroke="#FF0000" style="background: #FF0000" title="Красная"></button>
+                                <button class="stroke-btn" data-stroke="none" style="background: linear-gradient(45deg, #333, #666)" title="Без обводки"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download -->
+                <div class="control-section">
+                    <button class="download-btn" id="downloadBtn">
+                        <span class="btn-icon">⬇️</span>
+                        <span>СКАЧАТЬ МЕМ</span>
+                    </button>
+                    <button class="random-btn" id="randomBtn">
+                        <span class="btn-icon">🎲</span>
+                        <span>СЛУЧАЙНЫЙ МЕМ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Panel - Preview -->
+            <div class="preview-panel">
+                <h2 class="section-title preview-title">
+                    <span class="section-icon">👁️</span>
+                    Предпросмотр
+                </h2>
+                <div class="meme-preview-container">
+                    <canvas id="memeCanvas" width="800" height="800"></canvas>
+                </div>
+                <div class="preview-info">
+                    <span>📐 800×800px</span>
+                    <span>🎨 PNG</span>
+                    <span id="memeName">Корги</span>
+                </div>
             </div>
         </div>
 
-        <!-- Rain Canvas -->
-        <canvas id="rainCanvas"></canvas>
-
-        <!-- Volumetric Fog -->
-        <div class="fog-layer fog-1"></div>
-        <div class="fog-layer fog-2"></div>
-        <div class="fog-layer fog-3"></div>
-
-        <!-- Neon Light Sources -->
-        <div class="neon-light neon-blue"></div>
-        <div class="neon-light neon-purple"></div>
-        <div class="neon-light neon-red"></div>
-        <div class="neon-light neon-pink"></div>
-
-        <!-- Ground Reflections -->
-        <div class="ground-reflections">
-            <div class="reflection reflection-blue"></div>
-            <div class="reflection reflection-purple"></div>
-            <div class="reflection reflection-red"></div>
-            <div class="puddle puddle-1"></div>
-            <div class="puddle puddle-2"></div>
-            <div class="puddle puddle-3"></div>
-        </div>
-
-        <!-- Neon Signs on Buildings -->
-        <div class="neon-sign sign-1">
-            <span>サイバー</span>
-        </div>
-        <div class="neon-sign sign-2">
-            <span>OPEN 24/7</span>
-        </div>
-        <div class="neon-sign sign-3">
-            <span>バー</span>
-        </div>
-
-        <!-- Steam/Vapor Effects -->
-        <div class="steam steam-1"></div>
-        <div class="steam steam-2"></div>
-        <div class="steam steam-3"></div>
-
-        <!-- CSS Buildings (procedural skyline) -->
-        <div class="procedural-city">
-            <div class="building b1"></div>
-            <div class="building b2"></div>
-            <div class="building b3"></div>
-            <div class="building b4"></div>
-            <div class="building b5"></div>
-            <div class="building b6"></div>
-            <div class="building b7"></div>
-            <div class="building b8"></div>
-            <div class="building b9"></div>
-            <div class="building b10"></div>
-            <div class="building b11"></div>
-            <div class="building b12"></div>
-            <div class="building b13"></div>
-            <div class="building b14"></div>
-            <div class="building b15"></div>
-        </div>
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Сделано с ❤️ и 🐕 | Все картинки сгенерированы AI</p>
+        </footer>
     </div>
 
-    <!-- Cinematic Overlay -->
-    <div class="cinematic-overlay"></div>
+    <!-- Hidden canvas for export -->
+    <canvas id="exportCanvas" style="display:none;"></canvas>
 
-    <!-- Film Grain -->
-    <div class="film-grain"></div>
-
-    <!-- Vignette -->
-    <div class="vignette"></div>
-
-    <!-- Title Card -->
-    <div class="title-card" id="titleCard">
-        <div class="title-main">NEON DISTRICT</div>
-        <div class="title-sub">A Cyberpunk Experience</div>
-    </div>
-
-    <!-- Camera Info HUD -->
-    <div class="hud" id="hud">
-        <div class="hud-top-left">
-            <div class="hud-line">REC ●</div>
-            <div class="hud-line">4K | HDR | 24FPS</div>
-        </div>
-        <div class="hud-top-right">
-            <div class="hud-line">CAM 01</div>
-            <div class="hud-line">TRACKING SHOT</div>
-        </div>
-        <div class="hud-bottom-left">
-            <div class="hud-line" id="timecode">00:00:00:00</div>
-        </div>
-        <div class="hud-bottom-right">
-            <div class="hud-line">NEO-TOKYO 2087</div>
-        </div>
-    </div>
-
-    <!-- Progress Bar -->
-    <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
-    </div>
-
-    <!-- Record Button -->
-    <div class="record-controls" id="recordControls">
-        <button class="record-btn" id="recordBtn" title="Записать и скачать видео (10 сек)">
-            <span class="record-icon">⬤</span>
-            <span class="record-text">ЗАПИСАТЬ ВИДЕО</span>
-        </button>
-        <div class="record-status" id="recordStatus"></div>
-    </div>
-    
-    <!-- Video Preview Modal -->
-    <div class="video-modal" id="videoModal">
-        <div class="video-modal-backdrop" id="videoModalBackdrop"></div>
-        <div class="video-modal-content">
-            <div class="video-modal-header">
-                <div class="video-modal-title">✓ ЗАПИСЬ ЗАВЕРШЕНА</div>
-                <div class="video-modal-close" id="videoModalClose">✕</div>
-            </div>
-            <div class="video-modal-player">
-                <video id="videoPreview" controls playsinline></video>
-            </div>
-            <div class="video-modal-actions">
-                <a id="videoDownloadLink" class="download-link" download="cyberpunk-metropolis-2087.webm">
-                    <span class="download-link-icon">⬇</span>
-                    <span>СКАЧАТЬ ВИДЕО</span>
-                </a>
-                <button class="open-tab-btn" id="openTabBtn">
-                    <span>🔗</span>
-                    <span>ОТКРЫТЬ В НОВОЙ ВКЛАДКЕ</span>
-                </button>
-            </div>
-            <div class="video-modal-hint">
-                💡 Если скачивание не начинается — нажмите правой кнопкой на «СКАЧАТЬ ВИДЕО» → <strong>«Сохранить ссылку как...»</strong>
-            </div>
-        </div>
-    </div>
-
-    <script src="/renderer.js"></script>
-    <script src="/script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
