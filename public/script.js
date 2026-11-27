@@ -695,6 +695,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     recordStatus.classList.remove('visible');
                 }, 5000);
                 
+                // Show download notification
+                const notification = document.getElementById('downloadNotification');
+                if (notification) {
+                    notification.classList.add('show');
+                    setTimeout(() => {
+                        notification.classList.remove('show');
+                    }, 10000);
+                }
+                
                 // Stop animation loop
                 if (recordingAnimId) {
                     cancelAnimationFrame(recordingAnimId);
@@ -742,5 +751,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 recordStatus.classList.remove('visible');
             }, 5000);
         }
+    }
+    
+    // Notification close button
+    const notificationClose = document.getElementById('notificationClose');
+    const downloadNotification = document.getElementById('downloadNotification');
+    if (notificationClose && downloadNotification) {
+        notificationClose.addEventListener('click', () => {
+            downloadNotification.classList.remove('show');
+        });
     }
 });
