@@ -674,34 +674,58 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             
             mediaRecorder.onstop = () => {
-                // Create video file and download
+                // Create video blob
                 const blob = new Blob(recordedChunks, { type: 'video/webm' });
                 const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'cyberpunk-metropolis-2087.webm';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                const fileSize = (blob.size / 1024 / 1024).toFixed(1);
                 
                 // Update UI
                 isRecording = false;
                 recordBtn.classList.remove('recording');
                 recordBtn.querySelector('.record-text').textContent = 'ЗАПИСАТЬ ВИДЕО';
-                recordStatus.textContent = '✓ ВИДЕО СОХРАНЕНО! (' + (blob.size / 1024 / 1024).toFixed(1) + ' MB)';
+                recordStatus.textContent = '✓ ГОТОВО! (' + fileSize + ' MB)';
                 setTimeout(() => {
                     recordStatus.classList.remove('visible');
-                }, 5000);
+                }, 3000);
                 
-                // Show download notification
-                const notification = document.getElementById('downloadNotification');
-                if (notification) {
-                    notification.classList.add('show');
+                // Show video preview modal
+                const videoModal = document.getElementById('videoModal');
+                const videoPreview = document.getElementById('videoPreview');
+                const videoDownloadLink = document.getElementById('videoDownloadLink');
+                const openTabBtn = document.getElementById('openTabBtn');
+                
+                if (videoModal && videoPreview && videoDownloadLink) {
+                    // Set video source
+                    videoPreview.src = url;
+                    
+                    // Set download link
+                    videoDownloadLink.href = url;
+                    videoDownloadLink.download = 'cyberpunk-metropolis-2087.webm';
+                    
+                    // Open in new tab button
+                    if (openTabBtn) {
+                        openTabBtn.onclick = () => {
+                            window.open(url, '_blank');
+                        };
+                    }
+                    
+                    // Show modal
+                    videoModal.classList.add('show');
+                }
+                
+                // Try auto-download as fallback
+                try {
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'cyberpunk-metropolis-2087.webm';
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
                     setTimeout(() => {
-                        notification.classList.remove('show');
-                    }, 10000);
+                        document.body.removeChild(a);
+                    }, 100);
+                } catch (e) {
+                    console.log('Auto-download blocked, using modal instead');
                 }
                 
                 // Stop animation loop
@@ -753,12 +777,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     
-    // Notification close button
-    const notificationClose = document.getElementById('notificationClose');
-    const downloadNotification = document.getElementById('downloadNotification');
-    if (notificationClose && downloadNotification) {
-        notificationClose.addEventListener('click', () => {
-            downloadNotification.classList.remove('show');
-        });
+    // Video modal close handlers
+    const videoModalClose = document.getElementById('videoModalClose');
+    const videoModalBackdrop = document.getElementById('videoModalBackdrop');
+    const videoModal = document.getElementById('videoModal');
+    
+    const closeModal = () => {
+        if (videoModal) {
+            videoModal.classList.remove('show');
+            const videoPreview = document.getElementById('videoPreview');
+            if (videoPreview) {
+                videoPreview.pause();
+                videoPreview.src = '';
+            }
+        }
+    };
+    
+    if (videoModalClose) {
+        videoModalClose.addEventListener('click', closeModal);
     }
+    
+    if (videoModalBackdrop) {
+        videoModalBackdrop.addEventListener('click', closeModal);
+    }
+    
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && videoModal && videoModal.classList.contains('show')) {
+            closeModal();
+        }
+    });
 });

@@ -170,18 +170,31 @@
         <div class="record-status" id="recordStatus"></div>
     </div>
     
-    <!-- Download Notification -->
-    <div class="download-notification" id="downloadNotification">
-        <div class="notification-icon">✓</div>
-        <div class="notification-content">
-            <div class="notification-title">ВИДЕО СОХРАНЕНО!</div>
-            <div class="notification-detail">
-                Файл: <strong>cyberpunk-metropolis-2087.webm</strong><br>
-                Папка: <strong>Загрузки (Downloads)</strong><br>
-                Нажмите <strong>Ctrl+J</strong> чтобы открыть загрузки
+    <!-- Video Preview Modal -->
+    <div class="video-modal" id="videoModal">
+        <div class="video-modal-backdrop" id="videoModalBackdrop"></div>
+        <div class="video-modal-content">
+            <div class="video-modal-header">
+                <div class="video-modal-title">✓ ЗАПИСЬ ЗАВЕРШЕНА</div>
+                <div class="video-modal-close" id="videoModalClose">✕</div>
+            </div>
+            <div class="video-modal-player">
+                <video id="videoPreview" controls playsinline></video>
+            </div>
+            <div class="video-modal-actions">
+                <a id="videoDownloadLink" class="download-link" download="cyberpunk-metropolis-2087.webm">
+                    <span class="download-link-icon">⬇</span>
+                    <span>СКАЧАТЬ ВИДЕО</span>
+                </a>
+                <button class="open-tab-btn" id="openTabBtn">
+                    <span>🔗</span>
+                    <span>ОТКРЫТЬ В НОВОЙ ВКЛАДКЕ</span>
+                </button>
+            </div>
+            <div class="video-modal-hint">
+                💡 Если скачивание не начинается — нажмите правой кнопкой на «СКАЧАТЬ ВИДЕО» → <strong>«Сохранить ссылку как...»</strong>
             </div>
         </div>
-        <div class="notification-close" id="notificationClose">✕</div>
     </div>
 
     <script src="/renderer.js"></script>
