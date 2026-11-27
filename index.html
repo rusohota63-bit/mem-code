@@ -1,97 +1,166 @@
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>coder-app-name</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <style>
-      /* 内联样式确保主题色立即生效，避免闪烁 */
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-      }
-      html.light,
-      html.light body {
-        background-color: #ffffff !important;
-        color: #000000;
-      }
-      html.dark,
-      html.dark body {
-        background-color: #1a1a1a !important;
-        color: #ffffff;
-      }
-    </style>
-    <script>
-      // 在 React 加载前立即设置主题，避免闪烁
-      (function () {
-        const isInIframe = window.self !== window.top;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERPUNK METROPOLIS — Cinematic Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <!-- Cinematic Letterbox Bars -->
+    <div class="letterbox-top"></div>
+    <div class="letterbox-bottom"></div>
 
-        function applyThemeToDOM(theme) {
-          document.documentElement.classList.remove("light", "dark");
-          document.documentElement.classList.add(theme);
-          document.documentElement.setAttribute("data-theme", theme);
-        }
+    <!-- Main Scene Container -->
+    <div class="scene-container" id="scene">
+        <!-- Background City Layer -->
+        <div class="layer layer-bg" id="layerBg">
+            <div class="city-bg"></div>
+        </div>
 
-        if (isInIframe) {
-          // 监听父窗口主动推送的主题消息
-          window.addEventListener("message", function (event) {
-            if (event.data && typeof event.data.theme === "string") {
-              const theme = event.data.theme;
-              if (theme === "light" || theme === "dark") {
-                applyThemeToDOM(theme);
-              }
-            }
-          });
-        } else {
-          // 非 iframe 环境，使用默认 light 主题
-          applyThemeToDOM("light");
-        }
-      })();
-    </script>
-      <script>
-      (function () {
-        if (window.self === window.top) return;
-        var reported = {};
-        window.addEventListener("error", function (event) {
-          // 资源加载失败的 error 事件没有 message，此处仅上报 JS 运行时错误
-          if (!event || !event.message) return;
-          var key =
-            event.message + "|" + (event.filename || "") + "|" + (event.lineno || 0);
-          if (reported[key]) return; // 相同错误只上报一次，避免渲染循环刷屏
-          reported[key] = true;
-          try {
-            window.parent.postMessage(
-              {
-                type: "sandbox-runtime-error",
-                payload: {
-                  message: String(event.message).slice(0, 500),
-                  filename: event.filename || "",
-                  lineno: event.lineno || 0,
-                  colno: event.colno || 0,
-                  stack:
-                    event.error && event.error.stack
-                      ? String(event.error.stack).slice(0, 2000)
-                      : ""
-                }
-              },
-              "*"
-            );
-          } catch (e) {
-            /* 上报失败不影响页面运行 */
-          }
-        });
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+        <!-- Mid-ground Buildings -->
+        <div class="layer layer-mid" id="layerMid">
+            <div class="buildings-mid"></div>
+        </div>
+
+        <!-- Holographic Advertisements -->
+        <div class="hologram-container" id="holograms">
+            <div class="hologram hologram-1">
+                <div class="holo-text">NEXUS<span>Corp</span></div>
+                <div class="holo-sub">2087</div>
+            </div>
+            <div class="hologram hologram-2">
+                <div class="holo-text">SYNTH<span>WAVE</span></div>
+                <div class="holo-sub">LIVE TONIGHT</div>
+            </div>
+            <div class="hologram hologram-3">
+                <div class="holo-text">NEO<span>TOKYO</span></div>
+                <div class="holo-sub">DISTRICT 9</div>
+            </div>
+        </div>
+
+        <!-- Flying Vehicles -->
+        <div class="vehicles-container" id="vehicles">
+            <div class="vehicle vehicle-1"></div>
+            <div class="vehicle vehicle-2"></div>
+            <div class="vehicle vehicle-3"></div>
+            <div class="vehicle vehicle-4"></div>
+        </div>
+
+        <!-- Character Layer -->
+        <div class="layer layer-character" id="layerChar">
+            <div class="character" id="character">
+                <div class="character-body">
+                    <div class="head"></div>
+                    <div class="coat"></div>
+                    <div class="coat-tail left"></div>
+                    <div class="coat-tail right"></div>
+                </div>
+                <div class="character-shadow"></div>
+            </div>
+        </div>
+
+        <!-- Rain Canvas -->
+        <canvas id="rainCanvas"></canvas>
+
+        <!-- Volumetric Fog -->
+        <div class="fog-layer fog-1"></div>
+        <div class="fog-layer fog-2"></div>
+        <div class="fog-layer fog-3"></div>
+
+        <!-- Neon Light Sources -->
+        <div class="neon-light neon-blue"></div>
+        <div class="neon-light neon-purple"></div>
+        <div class="neon-light neon-red"></div>
+        <div class="neon-light neon-pink"></div>
+
+        <!-- Ground Reflections -->
+        <div class="ground-reflections">
+            <div class="reflection reflection-blue"></div>
+            <div class="reflection reflection-purple"></div>
+            <div class="reflection reflection-red"></div>
+            <div class="puddle puddle-1"></div>
+            <div class="puddle puddle-2"></div>
+            <div class="puddle puddle-3"></div>
+        </div>
+
+        <!-- Neon Signs on Buildings -->
+        <div class="neon-sign sign-1">
+            <span>サイバー</span>
+        </div>
+        <div class="neon-sign sign-2">
+            <span>OPEN 24/7</span>
+        </div>
+        <div class="neon-sign sign-3">
+            <span>バー</span>
+        </div>
+
+        <!-- Steam/Vapor Effects -->
+        <div class="steam steam-1"></div>
+        <div class="steam steam-2"></div>
+        <div class="steam steam-3"></div>
+
+        <!-- CSS Buildings (procedural skyline) -->
+        <div class="procedural-city">
+            <div class="building b1"></div>
+            <div class="building b2"></div>
+            <div class="building b3"></div>
+            <div class="building b4"></div>
+            <div class="building b5"></div>
+            <div class="building b6"></div>
+            <div class="building b7"></div>
+            <div class="building b8"></div>
+            <div class="building b9"></div>
+            <div class="building b10"></div>
+            <div class="building b11"></div>
+            <div class="building b12"></div>
+            <div class="building b13"></div>
+            <div class="building b14"></div>
+            <div class="building b15"></div>
+        </div>
+    </div>
+
+    <!-- Cinematic Overlay -->
+    <div class="cinematic-overlay"></div>
+
+    <!-- Film Grain -->
+    <div class="film-grain"></div>
+
+    <!-- Vignette -->
+    <div class="vignette"></div>
+
+    <!-- Title Card -->
+    <div class="title-card" id="titleCard">
+        <div class="title-main">NEON DISTRICT</div>
+        <div class="title-sub">A Cyberpunk Experience</div>
+    </div>
+
+    <!-- Camera Info HUD -->
+    <div class="hud" id="hud">
+        <div class="hud-top-left">
+            <div class="hud-line">REC ●</div>
+            <div class="hud-line">4K | HDR | 24FPS</div>
+        </div>
+        <div class="hud-top-right">
+            <div class="hud-line">CAM 01</div>
+            <div class="hud-line">TRACKING SHOT</div>
+        </div>
+        <div class="hud-bottom-left">
+            <div class="hud-line" id="timecode">00:00:00:00</div>
+        </div>
+        <div class="hud-bottom-right">
+            <div class="hud-line">NEO-TOKYO 2087</div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
 </html>
