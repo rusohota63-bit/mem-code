@@ -1197,10 +1197,15 @@ html, body {
 .record-btn.recording {
     border-color: var(--neon-red);
     animation: recordPulse 1s ease-in-out infinite;
+    cursor: not-allowed;
 }
 
 .record-btn.recording .record-icon {
     animation: recordBlink 1s ease-in-out infinite;
+}
+
+.record-btn.recording .record-text {
+    font-size: 0.85rem;
 }
 
 .record-icon {

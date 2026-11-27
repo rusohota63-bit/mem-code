@@ -611,41 +611,61 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     
     // ============================================
-    // VIDEO RECORDING SYSTEM
+    // VIDEO RECORDING SYSTEM (Canvas-based — no permissions needed)
     // ============================================
     const recordBtn = document.getElementById('recordBtn');
     const recordStatus = document.getElementById('recordStatus');
-    let mediaRecorder = null;
-    let recordedChunks = [];
+    let isRecording = false;
+    let recordingAnimId = null;
     
-    recordBtn.addEventListener('click', async () => {
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-            // Stop recording
-            mediaRecorder.stop();
-            return;
-        }
-        
+    recordBtn.addEventListener('click', () => {
+        if (isRecording) return;
+        startCanvasRecording();
+    });
+    
+    async function startCanvasRecording() {
         try {
-            recordStatus.textContent = 'ЗАПРОС ДОСТУПА К ЭКРАНУ...';
+            isRecording = true;
+            recordBtn.classList.add('recording');
+            recordBtn.querySelector('.record-text').textContent = 'ИДЁТ ЗАПИСЬ...';
+            recordStatus.textContent = '● РЕНДЕРИНГ СЦЕНЫ 1920×1080 @ 24FPS';
             recordStatus.classList.add('visible');
             
-            // Request screen capture
-            const stream = await navigator.mediaDevices.getDisplayMedia({
-                video: {
-                    width: 1920,
-                    height: 1080,
-                    frameRate: 24
-                },
-                audio: false
+            // Create the canvas scene renderer
+            const renderer = new CanvasSceneRenderer(1920, 1080);
+            const canvas = renderer.getCanvas();
+            
+            // Wait for images to load (max 2 seconds)
+            await new Promise(resolve => {
+                let loaded = 0;
+                const check = () => { loaded++; if (loaded >= 2) resolve(); };
+                if (renderer.bgLoaded && renderer.charLoaded) { resolve(); return; }
+                setTimeout(resolve, 2000);
+                renderer.bgImage.addEventListener('load', check);
+                renderer.bgImage.addEventListener('error', check);
+                renderer.charImage.addEventListener('load', check);
+                renderer.charImage.addEventListener('error', check);
             });
             
-            recordedChunks = [];
+            // Get stream from canvas
+            const fps = 24;
+            const canvasStream = canvas.captureStream(fps);
             
-            // Create MediaRecorder
-            mediaRecorder = new MediaRecorder(stream, {
-                mimeType: 'video/webm;codecs=vp9',
-                videoBitsPerSecond: 8000000 // 8 Mbps for high quality
+            // Determine best mime type
+            let mimeType = 'video/webm;codecs=vp9';
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = 'video/webm;codecs=vp8';
+                if (!MediaRecorder.isTypeSupported(mimeType)) {
+                    mimeType = 'video/webm';
+                }
+            }
+            
+            const mediaRecorder = new MediaRecorder(canvasStream, {
+                mimeType: mimeType,
+                videoBitsPerSecond: 8000000 // 8 Mbps
             });
+            
+            const recordedChunks = [];
             
             mediaRecorder.ondataavailable = (event) => {
                 if (event.data.size > 0) {
@@ -654,7 +674,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             
             mediaRecorder.onstop = () => {
-                // Create video file
+                // Create video file and download
                 const blob = new Blob(recordedChunks, { type: 'video/webm' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -663,40 +683,64 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-                URL.revokeObjectURL(url);
                 
-                // Stop all tracks
-                stream.getTracks().forEach(track => track.stop());
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
                 
                 // Update UI
+                isRecording = false;
                 recordBtn.classList.remove('recording');
                 recordBtn.querySelector('.record-text').textContent = 'ЗАПИСАТЬ ВИДЕО';
-                recordStatus.textContent = '✓ ВИДЕО СОХРАНЕНО';
+                recordStatus.textContent = '✓ ВИДЕО СОХРАНЕНО! (' + (blob.size / 1024 / 1024).toFixed(1) + ' MB)';
                 setTimeout(() => {
                     recordStatus.classList.remove('visible');
-                }, 3000);
+                }, 5000);
+                
+                // Stop animation loop
+                if (recordingAnimId) {
+                    cancelAnimationFrame(recordingAnimId);
+                }
+                
+                // Stop stream tracks
+                canvasStream.getTracks().forEach(track => track.stop());
             };
             
-            // Start recording
-            mediaRecorder.start(1000); // Collect data every second
-            recordBtn.classList.add('recording');
-            recordBtn.querySelector('.record-text').textContent = 'ОСТАНОВИТЬ ЗАПИСЬ';
-            recordStatus.textContent = '● ИДЁТ ЗАПИСЬ... ВЫБЕРИТЕ ОКНО БРАУЗЕРА';
+            // Start rendering loop
+            let startTime = null;
+            const duration = 10; // 10 seconds
             
-            // Auto-stop after 10 seconds
-            setTimeout(() => {
-                if (mediaRecorder && mediaRecorder.state === 'recording') {
+            function renderFrame(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = (timestamp - startTime) / 1000;
+                
+                renderer.update();
+                renderer.render();
+                
+                // Update progress
+                const progress = Math.min(elapsed / duration, 1);
+                recordStatus.textContent = `● ЗАПИСЬ: ${elapsed.toFixed(1)}с / ${duration}с (${Math.floor(progress * 100)}%)`;
+                
+                if (elapsed < duration) {
+                    recordingAnimId = requestAnimationFrame(renderFrame);
+                } else {
+                    // Stop recording
                     mediaRecorder.stop();
                 }
-            }, 10000);
+            }
+            
+            // Start recording and rendering
+            mediaRecorder.start(500); // Collect data every 500ms
+            recordingAnimId = requestAnimationFrame(renderFrame);
             
         } catch (err) {
             console.error('Recording error:', err);
-            recordStatus.textContent = '✗ ОШИБКА ЗАПИСИ';
+            isRecording = false;
+            recordBtn.classList.remove('recording');
+            recordBtn.querySelector('.record-text').textContent = 'ЗАПИСАТЬ ВИДЕО';
+            recordStatus.textContent = '✗ ОШИБКА: ' + err.message;
             recordStatus.classList.add('visible');
             setTimeout(() => {
                 recordStatus.classList.remove('visible');
-            }, 3000);
+            }, 5000);
         }
-    });
+    }
 });
